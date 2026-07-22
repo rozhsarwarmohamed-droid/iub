@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>School Days, Saturday, Sunday — Unit 2, Lesson 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --purple-deep:#3B2358;
+    --purple:#5B3E82;
+    --purple-soft:#8467AC;
+    --purple-pale:#EDE6F7;
+    --gold:#F5B942;
+    --gold-dark:#C98F22;
+    --gold-soft:#FFE7B3;
+    --coral:#FF6F59;
+    --coral-dark:#D9503D;
+    --coral-soft:#FFDAD2;
+    --teal:#2FAE9E;
+    --teal-dark:#1F8579;
+    --teal-soft:#CFF2EC;
+    --cream:#FFFBF2;
+    --paper:#FFF8EA;
+    --ink:#2E2044;
+    --ink-soft:#6B5F80;
+    --skin-1:#F4C9A0;
+    --skin-2:#D9A066;
+    --skin-3:#8B5A2B;
+    --font-display:'Baloo 2', cursive;
+    --font-body:'Nunito', sans-serif;
+    --font-hand:'Kalam', cursive;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100dvh;margin:0;padding:0;}
+  body{
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    font-family:var(--font-body);
+    background:linear-gradient(160deg,var(--purple-deep) 0%,var(--purple) 55%,var(--purple-soft) 100%);
+    color:var(--ink);
+  }
+  button{font-family:inherit;border:none;background:none;}
+  button, .tap-card, .nav-step, .day-cell, .bank-chip, .grid-item, .mem-card, .reveal-trigger, .toggle-chip, .fill-slot{
+    touch-action:manipulation;
+  }
+  img,svg{-webkit-user-drag:none;user-select:none;}
+
+  /* ===== layout shell ===== */
+  #main{
+    flex:1 1 auto;
+    min-height:0;
+    overflow-y:scroll;
+    overscroll-behavior-y:contain;
+    -webkit-overflow-scrolling:touch;
+    position:relative;
+  }
+  .slide{
+    display:none;
+    min-height:100%;
+    padding:18px clamp(14px,3.5vw,44px) 30px;
+    flex-direction:column;
+    align-items:center;
+  }
+  .slide.active{display:flex;}
+
+  .page-card{
+    width:min(100%,1000px);
+    border-radius:0 0 22px 22px;
+    box-shadow:0 14px 34px rgba(30,15,50,.38);
+    overflow:hidden;
+    margin-top:6px;
+  }
+  .spiral-strip{
+    height:24px;
+    background:
+      radial-gradient(circle at center, var(--purple-deep) 42%, transparent 43%) repeat-x,
+      linear-gradient(180deg,#E4E1EC,#C6C1D6);
+    background-size:30px 24px, 100% 100%;
+    background-position:center;
+  }
+  .page-card-inner{
+    background:var(--paper);
+    padding:18px clamp(14px,3vw,38px) 30px;
+  }
+
+  .eyebrow{
+    font-family:var(--font-hand);
+    color:var(--coral);
+    text-align:center;
+    font-size:clamp(13px,2vw,17px);
+    margin:2px 0 2px;
+    font-weight:700;
+  }
+  .slide-title{
+    font-family:var(--font-display);
+    color:var(--purple-deep);
+    font-size:clamp(22px,3.6vw,32px);
+    margin:0 0 4px;
+    text-align:center;
+    line-height:1.15;
+  }
+  .slide-sub{
+    font-family:var(--font-body);
+    color:var(--ink-soft);
+    text-align:center;
+    font-size:clamp(13px,1.9vw,16px);
+    margin:0 0 16px;
+    font-weight:700;
+  }
+  .divider-dots{
+    display:flex;justify-content:center;gap:8px;margin:6px 0 18px;
+  }
+  .divider-dots span{width:8px;height:8px;border-radius:50%;background:var(--gold);}
+  .divider-dots span:nth-child(2){background:var(--coral);}
+  .divider-dots span:nth-child(3){background:var(--teal);}
+
+  /* ===== buttons ===== */
+  .btn{
+    min-height:48px;min-width:48px;
+    padding:11px 24px;
+    border-radius:999px;
+    background:var(--gold);
+    color:var(--purple-deep);
+    font-family:var(--font-display);
+    font-size:17px;
+    font-weight:700;
+    box-shadow:0 4px 0 var(--gold-dark);
+    transition:transform .1s ease, box-shadow .1s ease;
+    display:inline-flex;align-items:center;gap:8px;justify-content:center;
+  }
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--gold-dark);}
+  .btn.teal{background:var(--teal);color:#fff;box-shadow:0 4px 0 var(--teal-dark);}
+  .btn.coral{background:var(--coral);color:#fff;box-shadow:0 4px 0 var(--coral-dark);}
+  .btn.ghost{background:#fff;color:var(--purple-deep);border:2px solid var(--purple-soft);box-shadow:0 4px 0 var(--purple-pale);}
+  .btn:disabled{opacity:.4;pointer-events:none;}
+  .btn-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:14px;}
+
+  /* ===== generic tap card / matching pool ===== */
+  .tap-card{
+    min-height:52px;
+    border:3px solid var(--purple-soft);
+    border-radius:16px;
+    background:#fff;
+    padding:10px 16px;
+    font-family:var(--font-body);
+    font-weight:800;
+    color:var(--ink);
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    text-align:center;
+    font-size:clamp(14px,2vw,17px);
+  }
+  .tap-card.selected{border-color:var(--gold);background:var(--gold-soft);}
+  .tap-card.correct{border-color:var(--teal);background:var(--teal-soft);color:var(--purple-deep);pointer-events:none;}
+  .tap-card.correct .check{display:inline-block;}
+  .tap-card .check{display:none;color:var(--teal-dark);font-weight:900;}
+  .tap-card.wrong{animation:shake .4s ease;}
+  .tap-card.disabled{opacity:.5;pointer-events:none;}
+  @keyframes shake{
+    10%,90%{transform:translateX(-3px);}
+    20%,80%{transform:translateX(5px);}
+    30%,50%,70%{transform:translateX(-7px);}
+    40%,60%{transform:translateX(7px);}
+  }
+  @keyframes pop{
+    0%{transform:scale(1);}
+    50%{transform:scale(1.08);}
+    100%{transform:scale(1);}
+  }
+  .pop{animation:pop .35s ease;}
+
+  /* ===== completion banner ===== */
+  .complete-banner{
+    display:none;
+    margin-top:16px;
+    background:var(--teal-soft);
+    border:3px dashed var(--teal);
+    border-radius:16px;
+    padding:12px 18px;
+    text-align:center;
+    font-family:var(--font-display);
+    color:var(--teal-dark);
+    font-size:clamp(15px,2.2vw,19px);
+  }
+  .complete-banner.shown{display:block;animation:pop .4s ease;}
+
+  /* ===== footer path nav ===== */
+  #pathnav{
+    flex:0 0 auto;
+    background:var(--purple-deep);
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:8px 10px;
+    border-top:3px solid var(--gold);
+  }
+  #navsteps{
+    flex:1 1 auto;
+    display:flex;
+    gap:5px;
+    overflow-x:auto;
+    scrollbar-width:none;
+    padding:2px;
+  }
+  #navsteps::-webkit-scrollbar{display:none;}
+  .nav-step{
+    flex:0 0 auto;
+    width:38px;height:38px;min-width:38px;min-height:38px;
+    border-radius:50%;
+    border:2px solid var(--purple-soft);
+    background:var(--purple);
+    color:var(--cream);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-display);
+    font-size:14px;
+  }
+  .nav-step.active{background:var(--gold);border-color:var(--gold-soft);color:var(--purple-deep);transform:scale(1.15);}
+  .nav-step.done{background:var(--teal);border-color:var(--teal-soft);color:#fff;}
+  .nav-arrow{
+    flex:0 0 auto;
+    width:46px;height:46px;min-width:46px;min-height:46px;
+    border-radius:50%;
+    background:var(--gold);
+    color:var(--purple-deep);
+    font-size:19px;font-weight:900;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .nav-arrow:disabled{opacity:.3;}
+
+  /* ===== vocab cards ===== */
+  .vocab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:14px;width:100%;max-width:640px;}
+  .vocab-card{
+    background:#fff;border-radius:18px;padding:12px 8px 10px;
+    text-align:center;border:3px solid var(--purple-soft);
+    min-height:48px;
+  }
+  .vocab-card svg{width:64px;height:76px;}
+  .vocab-card .word{font-family:var(--font-display);color:var(--purple-deep);font-size:17px;margin-top:2px;}
+  .vocab-card .hint{font-family:var(--font-hand);color:var(--coral);font-size:13px;display:none;margin-top:2px;}
+  .vocab-card.shown .hint{display:block;}
+  .vocab-card.shown svg{animation:pop .4s ease;}
+
+  /* ===== two-column match layout ===== */
+  .match-cols{display:flex;gap:18px;width:100%;max-width:760px;justify-content:center;flex-wrap:wrap;}
+  .match-col{flex:1 1 300px;display:flex;flex-direction:column;gap:10px;min-width:260px;}
+
+  /* ===== verse / poem card ===== */
+  .verse-card{
+    background:#fff;
+    border-left:7px solid var(--coral);
+    border-radius:12px;
+    padding:14px 18px;
+    margin:8px 0;
+    font-family:var(--font-hand);
+    font-size:clamp(14px,2.1vw,18px);
+    line-height:1.75;
+    color:var(--ink);
+    white-space:pre-line;
+    width:100%;max-width:640px;
+  }
+  .verse-card .vtitle{font-family:var(--font-display);color:var(--purple-deep);font-size:15px;margin-bottom:4px;}
+  .verse-card:nth-of-type(2){border-left-color:var(--teal);}
+  .verse-card:nth-of-type(3){border-left-color:var(--gold-dark);}
+  .verse-card:nth-of-type(4){border-left-color:var(--purple-soft);}
+
+  /* ===== scene picture frame ===== */
+  .scene-frame{
+    background:#fff;border:3px solid var(--purple-soft);border-radius:16px;
+    padding:6px;min-height:48px;
+  }
+  .scene-frame.selected{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft);}
+  .scene-frame.correct{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft);pointer-events:none;}
+  .scene-frame.wrong{animation:shake .4s ease;}
+  .scene-label{
+    text-align:center;font-family:var(--font-display);color:var(--purple-deep);
+    font-size:13px;margin-top:2px;
+  }
+
+  /* ===== day grid (activity 4) ===== */
+  .day-grid{display:grid;grid-template-columns:1.3fr repeat(3,1fr);gap:6px;width:100%;max-width:640px;}
+  .day-grid .head-cell{
+    font-family:var(--font-display);color:var(--purple-deep);
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    font-size:clamp(11px,1.8vw,14px);padding:6px 2px;min-height:44px;
+  }
+  .day-grid .row-label{
+    background:var(--purple-pale);border-radius:10px;
+    display:flex;align-items:center;gap:6px;padding:6px 8px;
+    font-family:var(--font-body);font-weight:800;font-size:clamp(12px,1.8vw,15px);
+    min-height:48px;
+  }
+  .day-grid .row-label svg{width:30px;height:36px;flex:0 0 auto;}
+  .day-cell{
+    min-height:48px;border:2px solid var(--purple-soft);border-radius:10px;
+    background:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:20px;color:var(--teal-dark);font-weight:900;
+  }
+  .day-cell.correct{background:var(--teal-soft);border-color:var(--teal);}
+  .day-cell.correct::after{content:"✓";}
+  .day-cell.wrong{animation:shake .4s ease;background:var(--coral-soft);}
+
+  /* ===== toggle chips (activity 5) ===== */
+  .toggle-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;width:100%;max-width:600px;}
+  .toggle-chip{
+    background:#fff;border:3px solid var(--purple-soft);border-radius:16px;
+    padding:10px 6px;text-align:center;min-height:48px;
+  }
+  .toggle-chip svg{width:46px;height:54px;}
+  .toggle-chip .word{font-family:var(--font-display);color:var(--purple-deep);font-size:14px;margin-top:2px;}
+  .toggle-chip.selected{border-color:var(--gold);background:var(--gold-soft);}
+  .toggle-chip.selected::before{content:"★ ";color:var(--gold-dark);}
+
+  /* ===== memory game (workbook 2) ===== */
+  .mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:560px;}
+  .mem-card{
+    aspect-ratio:1/1;border-radius:14px;background:var(--purple);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--font-display);color:#fff;font-size:clamp(13px,2.4vw,17px);
+    min-height:48px;box-shadow:0 4px 0 var(--purple-deep);text-align:center;padding:4px;
+  }
+  .mem-card .face{display:none;}
+  .mem-card .back{font-size:22px;}
+  .mem-card.flipped .back,.mem-card.matched .back{display:none;}
+  .mem-card.flipped .face,.mem-card.matched .face{display:block;}
+  .mem-card.flipped{background:#fff;color:var(--purple-deep);border:3px solid var(--gold);box-shadow:none;}
+  .mem-card.matched{background:var(--teal-soft);color:var(--purple-deep);border:3px solid var(--teal);box-shadow:none;}
+
+  /* ===== fill in the blank (workbook 3) ===== */
+  .bank-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;width:100%;max-width:680px;margin-bottom:18px;padding:10px;background:var(--purple-pale);border-radius:14px;}
+  .bank-chip{
+    min-height:48px;padding:9px 16px;border-radius:12px;background:#fff;
+    border:3px solid var(--gold);color:var(--purple-deep);font-family:var(--font-display);font-size:15px;
+  }
+  .bank-chip.selected{background:var(--gold-soft);}
+  .bank-chip.used{opacity:.3;pointer-events:none;border-color:var(--purple-soft);}
+  .sentence-block{
+    background:#fff;border-radius:14px;padding:12px 16px;margin:8px 0;width:100%;max-width:680px;
+    font-family:var(--font-hand);font-size:clamp(14px,2vw,17px);line-height:2;
+  }
+  .fill-slot{
+    display:inline-flex;min-width:74px;min-height:34px;
+    border-bottom:3px solid var(--coral);
+    align-items:center;justify-content:center;
+    font-family:var(--font-display);color:var(--purple-deep);font-size:15px;
+    padding:2px 8px;margin:0 2px;
+  }
+  .fill-slot.filled{border-bottom-color:var(--teal);}
+  .fill-slot.wrong{animation:shake .4s ease;}
+
+  /* ===== speech / hint bubble ===== */
+  .hint-bubble{
+    display:none;position:relative;background:#fff;border:3px solid var(--coral);
+    border-radius:14px;padding:6px 12px;font-family:var(--font-hand);color:var(--purple-deep);
+    font-size:13px;margin-top:6px;max-width:200px;text-align:center;
+  }
+  .hint-bubble.shown{display:block;animation:pop .3s ease;}
+  .reveal-trigger{min-height:48px;min-width:48px;}
+
+  /* ===== simon says card ===== */
+  .simon-card{
+    background:#fff;border:4px dashed var(--coral);border-radius:24px;
+    padding:30px 20px;text-align:center;width:100%;max-width:420px;min-height:180px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  }
+  .simon-card .simon-word{font-family:var(--font-display);color:var(--purple-deep);font-size:clamp(24px,5vw,38px);}
+  .simon-counter{font-family:var(--font-body);color:var(--ink-soft);font-weight:700;font-size:14px;margin-top:8px;}
+
+  @media (max-width:520px){
+    .day-grid{grid-template-columns:1fr 0.7fr 0.7fr 0.7fr;gap:4px;}
+    .day-grid .row-label{font-size:11px;padding:4px;}
+    .day-grid .row-label svg{width:22px;height:26px;}
+    .day-grid .head-cell{font-size:10px;padding:2px;}
+    .vocab-grid,.toggle-grid{grid-template-columns:repeat(2,1fr);}
+    .mem-grid{grid-template-columns:repeat(3,1fr);}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ shared SVG symbol library (hidden) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+
+  <!-- decorative icons -->
+  <symbol id="ic-sun" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="22" fill="var(--gold)"/>
+    <g stroke="var(--gold)" stroke-width="6" stroke-linecap="round">
+      <line x1="50" y1="8" x2="50" y2="20"/>
+      <line x1="50" y1="80" x2="50" y2="92"/>
+      <line x1="8" y1="50" x2="20" y2="50"/>
+      <line x1="80" y1="50" x2="92" y2="50"/>
+      <line x1="20" y1="20" x2="28" y2="28"/>
+      <line x1="72" y1="72" x2="80" y2="80"/>
+      <line x1="80" y1="20" x2="72" y2="28"/>
+      <line x1="28" y1="72" x2="20" y2="80"/>
+    </g>
+  </symbol>
+
+  <symbol id="ic-cloud" viewBox="0 0 100 60">
+    <ellipse cx="30" cy="38" rx="20" ry="16" fill="#fff"/>
+    <ellipse cx="55" cy="28" rx="24" ry="20" fill="#fff"/>
+    <ellipse cx="76" cy="40" rx="16" ry="14" fill="#fff"/>
+    <rect x="18" y="38" width="70" height="16" rx="8" fill="#fff"/>
+  </symbol>
+
+  <symbol id="ic-tree" viewBox="0 0 100 130">
+    <rect x="44" y="80" width="12" height="45" rx="4" fill="#8B5A2B"/>
+    <circle cx="50" cy="55" r="34" fill="var(--teal)"/>
+    <circle cx="28" cy="70" r="20" fill="var(--teal)"/>
+    <circle cx="72" cy="70" r="20" fill="var(--teal)"/>
+  </symbol>
+
+  <symbol id="ic-grass" viewBox="0 0 100 30">
+    <path d="M0 30 L0 14 Q5 22 10 14 Q15 24 20 14 Q25 24 30 14 Q35 24 40 14 Q45 24 50 14 Q55 24 60 14 Q65 24 70 14 Q75 24 80 14 Q85 24 90 14 Q95 24 100 14 L100 30 Z" fill="var(--teal)"/>
+  </symbol>
+
+  <symbol id="ic-book" viewBox="0 0 100 100">
+    <path d="M50 22 C40 15 20 14 12 18 L12 78 C20 74 40 75 50 82 C60 75 80 74 88 78 L88 18 C80 14 60 15 50 22 Z" fill="#fff" stroke="var(--purple-deep)" stroke-width="5" stroke-linejoin="round"/>
+    <line x1="50" y1="22" x2="50" y2="82" stroke="var(--purple-deep)" stroke-width="4"/>
+    <line x1="20" y1="34" x2="42" y2="30" stroke="var(--coral)" stroke-width="4" stroke-linecap="round"/>
+    <line x1="20" y1="46" x2="42" y2="42" stroke="var(--coral)" stroke-width="4" stroke-linecap="round"/>
+    <line x1="58" y1="30" x2="80" y2="34" stroke="var(--teal)" stroke-width="4" stroke-linecap="round"/>
+    <line x1="58" y1="42" x2="80" y2="46" stroke="var(--teal)" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="ic-ball" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="38" fill="var(--coral)"/>
+    <path d="M50 12 C35 30 35 70 50 88 M50 12 C65 30 65 70 50 88 M14 50 L86 50 M20 28 Q50 45 80 28 M20 72 Q50 55 80 72" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="ic-hoop" viewBox="0 0 100 100">
+    <rect x="70" y="10" width="8" height="60" fill="#8B5A2B"/>
+    <rect x="40" y="18" width="34" height="24" rx="3" fill="var(--purple-soft)"/>
+    <ellipse cx="40" cy="42" rx="16" ry="6" fill="none" stroke="var(--coral)" stroke-width="4"/>
+    <path d="M27 44 L30 68 M53 44 L50 68 M24 50 L56 50 M25 58 L55 58" stroke="var(--coral)" stroke-width="2" fill="none"/>
+  </symbol>
+
+  <symbol id="ic-kite-shape" viewBox="0 0 100 100">
+    <path d="M50 6 L86 40 L50 94 L14 40 Z" fill="var(--coral)" stroke="var(--purple-deep)" stroke-width="3"/>
+    <line x1="50" y1="6" x2="50" y2="94" stroke="var(--purple-deep)" stroke-width="2"/>
+    <line x1="14" y1="40" x2="86" y2="40" stroke="var(--purple-deep)" stroke-width="2"/>
+    <path d="M50 94 Q56 100 50 106 Q44 112 50 118" stroke="var(--gold-dark)" stroke-width="3" fill="none"/>
+  </symbol>
+
+  <symbol id="ic-pot" viewBox="0 0 100 100">
+    <path d="M28 55 Q28 48 35 48 L65 48 Q72 48 72 55 L68 82 Q67 88 60 88 L40 88 Q33 88 32 82 Z" fill="var(--coral)"/>
+    <ellipse cx="50" cy="48" rx="24" ry="7" fill="var(--coral-dark)"/>
+    <line x1="14" y1="46" x2="28" y2="52" stroke="var(--coral-dark)" stroke-width="6" stroke-linecap="round"/>
+    <line x1="86" y1="46" x2="72" y2="52" stroke="var(--coral-dark)" stroke-width="6" stroke-linecap="round"/>
+    <path d="M42 30 Q38 22 44 16 M50 30 Q46 20 52 12 M58 30 Q54 22 60 16" stroke="var(--ink-soft)" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>
+  </symbol>
+
+  <symbol id="ic-house" viewBox="0 0 100 100">
+    <rect x="18" y="46" width="64" height="42" fill="#fff" stroke="var(--purple-deep)" stroke-width="4"/>
+    <path d="M10 50 L50 16 L90 50" fill="var(--coral)" stroke="var(--purple-deep)" stroke-width="4" stroke-linejoin="round"/>
+    <rect x="44" y="62" width="14" height="26" fill="var(--purple-soft)"/>
+    <rect x="24" y="56" width="14" height="14" fill="var(--teal-soft)" stroke="var(--purple-deep)" stroke-width="2"/>
+    <rect x="62" y="56" width="14" height="14" fill="var(--teal-soft)" stroke="var(--purple-deep)" stroke-width="2"/>
+  </symbol>
+
+  <symbol id="ic-school" viewBox="0 0 100 100">
+    <rect x="12" y="34" width="76" height="54" fill="#fff" stroke="var(--purple-deep)" stroke-width="4"/>
+    <rect x="42" y="60" width="16" height="28" fill="var(--purple-soft)"/>
+    <rect x="20" y="44" width="14" height="14" fill="var(--gold-soft)" stroke="var(--purple-deep)" stroke-width="2"/>
+    <rect x="66" y="44" width="14" height="14" fill="var(--gold-soft)" stroke="var(--purple-deep)" stroke-width="2"/>
+    <path d="M50 10 L50 34 M50 14 L68 20 L50 26 Z" fill="var(--coral)" stroke="var(--purple-deep)" stroke-width="2" stroke-linejoin="round"/>
+  </symbol>
+
+  <symbol id="ic-board" viewBox="0 0 100 70">
+    <rect x="4" y="4" width="92" height="54" rx="4" fill="#33684F" stroke="#8B5A2B" stroke-width="6"/>
+    <path d="M16 20 Q22 12 28 20" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>
+    <path d="M36 22 L40 14 L44 22 M36 22 L44 22" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>
+    <path d="M52 14 L52 24 M48 14 L56 14" stroke="#fff" stroke-width="3" fill="none" opacity=".8"/>
+    <rect x="4" y="62" width="92" height="6" fill="#C6C1D6"/>
+  </symbol>
+
+  <symbol id="ic-desk" viewBox="0 0 100 60">
+    <rect x="6" y="30" width="88" height="8" fill="#B98A4E"/>
+    <rect x="12" y="38" width="8" height="20" fill="#8B5A2B"/>
+    <rect x="80" y="38" width="8" height="20" fill="#8B5A2B"/>
+  </symbol>
+
+  <symbol id="ic-check" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="46" fill="var(--teal)"/>
+    <path d="M28 52 L44 68 L74 34" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  </symbol>
+
+  <symbol id="ic-star" viewBox="0 0 100 100">
+    <path d="M50 6 L61 38 L96 38 L68 59 L79 92 L50 71 L21 92 L32 59 L4 38 L39 38 Z" fill="var(--gold)"/>
+  </symbol>
+
+  <!-- child figures (chunky rounded-stroke style) -->
+  <symbol id="pose-jump" viewBox="0 0 100 120">
+    <path d="M50 44 L34 100" stroke="var(--purple-soft)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M50 44 L66 100" stroke="var(--purple-soft)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M50 40 L32 12" stroke="var(--skin-1)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M50 40 L68 12" stroke="var(--skin-1)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M50 20 L50 44" stroke="var(--coral)" stroke-width="15" stroke-linecap="round"/>
+    <circle cx="50" cy="16" r="15" fill="var(--skin-1)"/>
+    <path d="M37 12 Q50 -2 63 12 Q60 4 50 4 Q40 4 37 12Z" fill="var(--ink)"/>
+  </symbol>
+
+  <symbol id="pose-throw" viewBox="0 0 100 120">
+    <path d="M50 62 L38 104" stroke="var(--purple-soft)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M50 62 L60 104" stroke="var(--purple-soft)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M50 42 L74 28" stroke="var(--skin-1)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M50 42 L26 56" stroke="var(--skin-1)" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="22" cy="59" r="7" fill="var(--gold)"/>
+    <path d="M50 24 L50 62" stroke="var(--teal)" stroke-width="15" stroke-linecap="round"/>
+    <circle cx="50" cy="20" r="15" fill="var(--skin-2)"/>
+    <path d="M36 16 Q50 2 64 16 Q58 8 50 8 Q42 8 36 16Z" fill="#3A2A1A"/>
+  </symbol>
+
+  <symbol id="pose-climb" viewBox="0 0 100 120">
+    <path d="M50 62 L64 42" stroke="var(--skin-1)" stroke-width="10" stroke-linecap="round"/>
+    <path d="M50 62 L40 100" stroke="var(--purple-soft)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M50 40 L70 16" stroke="var(--skin-1)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M50 40 L30 50" stroke="var(--skin-1)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M50 22 L50 62" stroke="var(--gold-dark)" stroke-width="15" stroke-linecap="round"/>
+    <circle cx="50" cy="18" r="15" fill="var(--skin-3)"/>
+    <path d="M35 13 Q50 -3 65 13 L65 20 Q50 8 35 20Z" fill="var(--ink)"/>
+    <g stroke="#8B5A2B" stroke-width="5" opacity=".55">
+      <line x1="10" y1="20" x2="90" y2="20"/>
+      <line x1="10" y1="50" x2="90" y2="50"/>
+      <line x1="10" y1="80" x2="90" y2="80"/>
+      <line x1="20" y1="10" x2="20" y2="110"/>
+      <line x1="80" y1="10" x2="80" y2="110"/>
+    </g>
+  </symbol>
+
+  <symbol id="pose-run" viewBox="0 0 100 120">
+    <path d="M50 62 L68 82 L64 106" stroke="var(--purple-soft)" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <path d="M50 62 L30 92" stroke="var(--purple-soft)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M50 40 L74 30" stroke="var(--skin-1)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M50 40 L28 52" stroke="var(--skin-1)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M50 22 L50 62" stroke="var(--teal)" stroke-width="15" stroke-linecap="round"/>
+    <circle cx="50" cy="18" r="15" fill="var(--skin-1)"/>
+    <path d="M36 14 Q50 0 64 14 L63 22 Q50 12 37 22Z" fill="#5A3A1E"/>
+  </symbol>
+
+  <symbol id="pose-read" viewBox="0 0 100 120">
+    <path d="M50 66 L38 100" stroke="var(--purple-soft)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M50 66 L62 100" stroke="var(--purple-soft)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M50 44 L36 58" stroke="var(--skin-2)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M50 44 L64 58" stroke="var(--skin-2)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M50 24 L50 66" stroke="var(--gold)" stroke-width="15" stroke-linecap="round"/>
+    <circle cx="50" cy="20" r="15" fill="var(--skin-2)"/>
+    <path d="M36 16 Q50 2 64 16 Q57 22 50 22 Q43 22 36 16Z" fill="#2A1E12"/>
+    <rect x="33" y="54" width="34" height="20" rx="2" fill="#fff" stroke="var(--purple-deep)" stroke-width="3"/>
+    <line x1="50" y1="55" x2="50" y2="73" stroke="var(--purple-deep)" stroke-width="2"/>
+  </symbol>
+
+  <symbol id="pose-write" viewBox="0 0 100 120">
+    <path d="M50 66 L42 100" stroke="var(--purple-soft)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M50 66 L58 100" stroke="var(--purple-soft)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M50 44 L70 60" stroke="var(--skin-1)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M50 44 L34 56" stroke="var(--skin-1)" stroke-width="9" stroke-linecap="round"/>
+    <line x1="70" y1="60" x2="80" y2="50" stroke="var(--gold-dark)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M50 24 L50 66" stroke="var(--coral)" stroke-width="15" stroke-linecap="round"/>
+    <circle cx="50" cy="20" r="15" fill="var(--skin-1)"/>
+    <path d="M36 16 Q50 2 64 16 Q57 8 50 8 Q43 8 36 16Z" fill="var(--ink)"/>
+    <line x1="20" y1="78" x2="80" y2="78" stroke="#8B5A2B" stroke-width="5"/>
+  </symbol>
+
+  <symbol id="pose-kite" viewBox="0 0 100 120">
+    <path d="M50 66 L38 100" stroke="var(--purple-soft)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M50 66 L62 100" stroke="var(--purple-soft)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M50 44 L72 20" stroke="var(--skin-2)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M50 44 L32 58" stroke="var(--skin-2)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M50 24 L50 66" stroke="var(--teal)" stroke-width="15" stroke-linecap="round"/>
+    <circle cx="50" cy="20" r="15" fill="var(--skin-2)"/>
+    <path d="M37 16 Q50 2 63 16 Q56 22 50 22 Q44 22 37 16Z" fill="#2A1E12"/>
+    <line x1="72" y1="20" x2="82" y2="18" stroke="var(--ink-soft)" stroke-width="2"/>
+    <path d="M82 18 L96 9 L82 0 L68 9 Z" fill="var(--gold)" stroke="var(--purple-deep)" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M82 18 Q88 25 82 31 Q76 37 82 43" stroke="var(--coral)" stroke-width="2" fill="none" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="pose-turn" viewBox="0 0 100 120">
+    <path d="M50 62 L36 100" stroke="var(--purple-soft)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M50 62 L64 100" stroke="var(--purple-soft)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M50 42 L18 42" stroke="var(--skin-1)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M50 42 L82 42" stroke="var(--skin-1)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M50 22 L50 62" stroke="var(--gold-dark)" stroke-width="15" stroke-linecap="round"/>
+    <circle cx="50" cy="18" r="15" fill="var(--skin-1)"/>
+    <path d="M36 14 Q50 0 64 14 Q57 6 50 6 Q43 6 36 14Z" fill="var(--ink)"/>
+    <path d="M14 60 A36 36 0 1 1 20 78" stroke="var(--coral)" stroke-width="3" fill="none" stroke-dasharray="4 4"/>
+    <path d="M20 78 L26 74 L14 70Z" fill="var(--coral)"/>
+  </symbol>
+
+  <symbol id="pose-wave" viewBox="0 0 100 120">
+    <path d="M50 62 L40 100" stroke="var(--purple-soft)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M50 62 L60 100" stroke="var(--purple-soft)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M50 40 L70 14" stroke="var(--skin-3)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M50 40 L34 54" stroke="var(--skin-3)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M50 22 L50 62" stroke="var(--gold)" stroke-width="15" stroke-linecap="round"/>
+    <circle cx="50" cy="18" r="15" fill="var(--skin-3)"/>
+    <path d="M36 14 Q50 0 64 14 Q57 22 50 22 Q43 22 36 14Z" fill="var(--ink)"/>
+    <path d="M76 4 Q82 9 76 14 M80 -1 Q88 6 80 15" stroke="var(--coral)" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </symbol>
+
+  <symbol id="pose-grandma-cook" viewBox="0 0 140 120">
+    <path d="M38 46 Q38 36 50 36 Q62 36 62 46 L66 100 Q66 108 56 108 L44 108 Q34 108 34 100 Z" fill="var(--coral-soft)" stroke="var(--purple-soft)" stroke-width="3"/>
+    <path d="M50 40 L80 55" stroke="var(--skin-2)" stroke-width="8" stroke-linecap="round"/>
+    <path d="M50 42 L28 50" stroke="var(--skin-2)" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="50" cy="22" r="14" fill="var(--skin-2)"/>
+    <path d="M37 16 Q50 4 63 16 Q63 8 50 6 Q37 8 37 16Z" fill="#C6C1D6"/>
+    <circle cx="50" cy="8" r="6" fill="#C6C1D6"/>
+    <use href="#ic-pot" x="78" y="48" width="46" height="46"/>
+  </symbol>
+
+  <symbol id="pose-stand" viewBox="0 0 100 120">
+    <path d="M50 62 L40 100" stroke="var(--purple-soft)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M50 62 L60 100" stroke="var(--purple-soft)" stroke-width="11" stroke-linecap="round"/>
+    <path d="M50 42 L36 66" stroke="var(--skin-1)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M50 42 L64 66" stroke="var(--skin-1)" stroke-width="9" stroke-linecap="round"/>
+    <path d="M50 22 L50 62" stroke="var(--coral)" stroke-width="15" stroke-linecap="round"/>
+    <circle cx="50" cy="18" r="15" fill="var(--skin-1)"/>
+    <path d="M36 14 Q50 0 64 14 Q57 8 50 8 Q43 8 36 14Z" fill="var(--ink)"/>
+  </symbol>
+
+</defs>
+</svg>
+<!-- ============ end shared SVG library ============ -->
+
+<main id="main">
+
+<section class="slide active" id="slide-0">
+  <div class="page-card">
+    <div class="spiral-strip"></div>
+    <div class="page-card-inner" style="text-align:center;">
+      <p class="eyebrow">Academy Stars 2 &middot; Unit 2 &middot; Lesson 4 &middot; Pupil's Book pp. 22&ndash;23</p>
+      <h1 class="slide-title" style="font-size:clamp(26px,5vw,40px);margin-top:6px;">School Days,<br>Saturday, Sunday</h1>
+      <p style="font-family:var(--font-hand);color:var(--coral);font-weight:400;font-size:19px;margin:2px 0 18px;">A poem about our week!</p>
+      <div style="display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin:10px 0 22px;">
+        <svg viewBox="0 0 100 100" style="width:52px;height:52px;"><use href="#ic-sun"/></svg>
+        <svg viewBox="0 0 100 60" style="width:66px;height:40px;"><use href="#ic-cloud"/></svg>
+        <svg viewBox="0 0 100 100" style="width:52px;height:52px;"><use href="#ic-kite-shape"/></svg>
+        <svg viewBox="0 0 100 100" style="width:52px;height:52px;"><use href="#ic-house"/></svg>
+        <svg viewBox="0 0 100 100" style="width:52px;height:52px;"><use href="#ic-school"/></svg>
+      </div>
+      <p style="font-weight:700;color:var(--ink-soft);max-width:440px;margin:0 auto 6px;">Today we will read a poem, look at pictures, find rhymes, and talk about our own week!</p>
+      <div class="btn-row">
+        <button class="btn" onclick="goTo(1)">Let's Begin! →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="slide-1">
+  <div class="page-card">
+    <div class="spiral-strip"></div>
+    <div class="page-card-inner" style="align-items:center;display:flex;flex-direction:column;">
+      <p class="eyebrow">Warm-Up</p>
+      <h2 class="slide-title">Simon Says!</h2>
+      <p class="slide-sub">Tap the card for an action. Call it out &mdash; can everyone do it?</p>
+      <div class="simon-card" id="simonCard">
+        <svg viewBox="0 0 100 120" style="width:74px;height:88px;" id="simonIcon"><use href="#pose-jump"/></svg>
+        <div class="simon-word" id="simonWord">jump</div>
+        <button class="btn coral" id="simonNextBtn" type="button">Next Action →</button>
+      </div>
+      <p class="simon-counter" id="simonCounter">Action 1 of 12</p>
+      <div class="complete-banner" id="simonBanner"><svg viewBox="0 0 100 100" style="width:18px;height:18px;vertical-align:-3px;"><use href="#ic-star"/></svg> Great warm-up! Everyone is ready to learn.</div>
+      <div class="btn-row"><button class="btn teal" onclick="goTo(2)">Next →</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="slide-2">
+  <div class="page-card">
+    <div class="spiral-strip"></div>
+    <div class="page-card-inner" style="align-items:center;display:flex;flex-direction:column;">
+      <p class="eyebrow">New Words</p>
+      <h2 class="slide-title">Learn the Words</h2>
+      <p class="slide-sub">Tap a card. Say the word together. Do the action!</p>
+      <div class="vocab-grid">
+        <div class="vocab-card">
+          <svg viewBox="0 0 100 100"><use href="#ic-pot"/></svg>
+          <div class="word">cook</div>
+          <div class="hint">Stir the pot!</div>
+        </div>
+        <div class="vocab-card">
+          <svg viewBox="0 0 100 120"><use href="#pose-kite"/></svg>
+          <div class="word">fly a kite</div>
+          <div class="hint">Run and fly!</div>
+        </div>
+        <div class="vocab-card">
+          <svg viewBox="0 0 100 120"><use href="#pose-wave"/></svg>
+          <div class="word">visit</div>
+          <div class="hint">Wave hello!</div>
+        </div>
+        <div class="vocab-card">
+          <svg viewBox="0 0 100 120"><use href="#pose-write"/></svg>
+          <div class="word">write</div>
+          <div class="hint">Hold your pencil!</div>
+        </div>
+      </div>
+      <div class="btn-row"><button class="btn teal" onclick="goTo(3)">Next →</button></div>
+    </div>
+  </div>
+</section>
+<section class="slide" id="slide-3">
+  <div class="page-card">
+    <div class="spiral-strip"></div>
+    <div class="page-card-inner" style="align-items:center;display:flex;flex-direction:column;">
+      <p class="eyebrow">Activity 1</p>
+      <h2 class="slide-title">What Is It?</h2>
+      <div class="verse-card" style="border-left-color:var(--purple-soft);">School days, school days.
+It's time to go to school.
+In the classroom there's lots to learn...</div>
+      <p class="slide-sub" style="margin-top:10px;">It's...</p>
+      <div id="act1options" style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;max-width:520px;">
+        <div class="tap-card" data-correct="false" style="min-width:120px;">a story<span class="check"> ✓</span></div>
+        <div class="tap-card" data-correct="true" style="min-width:120px;">a poem<span class="check"> ✓</span></div>
+        <div class="tap-card" data-correct="false" style="min-width:120px;">a play<span class="check"> ✓</span></div>
+      </div>
+      <div class="complete-banner" id="act1Banner"><svg viewBox="0 0 100 100" style="width:20px;height:20px;vertical-align:-4px;margin-right:4px;"><use href="#ic-check"/></svg>Yes! It's a poem. Poems often rhyme and have a rhythm.</div>
+      <div class="btn-row"><button class="btn teal" onclick="goTo(4)">Next →</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="slide-4">
+  <div class="page-card">
+    <div class="spiral-strip"></div>
+    <div class="page-card-inner" style="align-items:center;display:flex;flex-direction:column;">
+      <p class="eyebrow">Let's Read</p>
+      <h2 class="slide-title">School Days, Saturday, Sunday</h2>
+      <p class="slide-sub">Teacher reads aloud. Follow along and point to each line.</p>
+      <div class="verse-card">
+        <div class="vtitle">Verse 1</div>School days, school days.
+It's time to go to school.
+In the classroom there's lots to learn.
+In the gym we throw, jump and turn.
+School days, school days.</div>
+      <div class="verse-card">
+        <div class="vtitle">Verse 2</div>School days, school days.
+It's time to go to school.
+In the classroom we read and write.
+In the playground we fly a kite.
+School days, school days.</div>
+      <div class="verse-card">
+        <div class="vtitle">Verse 3</div>Saturday, Saturday.
+We don't go to school!
+In the park we play, climb and run.
+Saturday is always fun!
+Saturday, Saturday.</div>
+      <div class="verse-card">
+        <div class="vtitle">Verse 4</div>Sunday, Sunday.
+We don't have music lessons.
+We stay at home and read a book.
+We visit grandma and we cook.
+Sunday, Sunday.</div>
+      <div class="btn-row"><button class="btn teal" onclick="goTo(5)">Next →</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="slide-5">
+  <div class="page-card">
+    <div class="spiral-strip"></div>
+    <div class="page-card-inner" style="align-items:center;display:flex;flex-direction:column;">
+      <p class="eyebrow">Activity 2</p>
+      <h2 class="slide-title">Match the Pictures to the Verses</h2>
+      <p class="slide-sub">Look at each picture &mdash; what can you see? Tap a verse, then tap its picture.</p>
+      <div class="match-cols">
+        <div class="match-col">
+          <div class="tap-card match-item" data-group="g1" style="text-align:left;">In the classroom there's lots to learn. In the gym we throw, jump and turn.<span class="check"> ✓</span></div>
+          <div class="tap-card match-item" data-group="g2" style="text-align:left;">In the classroom we read and write. In the playground we fly a kite.<span class="check"> ✓</span></div>
+          <div class="tap-card match-item" data-group="g3" style="text-align:left;">In the park we play, climb and run. Saturday is always fun!<span class="check"> ✓</span></div>
+          <div class="tap-card match-item" data-group="g4" style="text-align:left;">We stay at home and read a book. We visit grandma and we cook.<span class="check"> ✓</span></div>
+        </div>
+        <div class="match-col" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="scene-frame match-item" data-group="g3">
+            <svg viewBox="0 0 200 130">
+              <rect width="200" height="130" rx="10" fill="#EAF6FF"/>
+              <use href="#ic-sun" x="150" y="6" width="36" height="36"/>
+              <use href="#ic-tree" x="4" y="14" width="52" height="68"/>
+              <use href="#ic-tree" x="150" y="18" width="46" height="60"/>
+              <g stroke="#8B5A2B" stroke-width="5" opacity=".7">
+                <line x1="70" y1="50" x2="70" y2="100"/>
+                <line x1="110" y1="50" x2="110" y2="100"/>
+                <line x1="70" y1="50" x2="110" y2="50"/>
+                <line x1="70" y1="70" x2="110" y2="70"/>
+                <line x1="70" y1="90" x2="110" y2="90"/>
+              </g>
+              <use href="#pose-climb" x="66" y="30" width="44" height="60"/>
+              <use href="#pose-run" x="120" y="58" width="46" height="60"/>
+              <use href="#ic-grass" x="0" y="112" width="200" height="18"/>
+            </svg>
+            <div class="scene-label">Picture A</div>
+          </div>
+          <div class="scene-frame match-item" data-group="g1">
+            <svg viewBox="0 0 200 130">
+              <rect width="200" height="130" rx="10" fill="#F3EEFB"/>
+              <rect x="0" y="112" width="200" height="18" fill="#E4DCF5"/>
+              <line x1="100" y1="6" x2="100" y2="124" stroke="var(--purple-soft)" stroke-width="2" stroke-dasharray="4 4"/>
+              <use href="#ic-board" x="8" y="8" width="78" height="44"/>
+              <use href="#pose-write" x="18" y="52" width="46" height="60"/>
+              <use href="#ic-desk" x="10" y="86" width="60" height="26"/>
+              <use href="#ic-hoop" x="132" y="4" width="46" height="46"/>
+              <use href="#pose-throw" x="104" y="54" width="44" height="58"/>
+              <use href="#pose-jump" x="150" y="52" width="42" height="60"/>
+            </svg>
+            <div class="scene-label">Picture D</div>
+          </div>
+          <div class="scene-frame match-item" data-group="g4">
+            <svg viewBox="0 0 200 130">
+              <rect width="200" height="130" rx="10" fill="#FFF3E6"/>
+              <rect x="150" y="10" width="40" height="40" rx="4" fill="#fff" stroke="var(--purple-deep)" stroke-width="3"/>
+              <line x1="170" y1="10" x2="170" y2="50" stroke="var(--purple-deep)" stroke-width="2"/>
+              <line x1="150" y1="30" x2="190" y2="30" stroke="var(--purple-deep)" stroke-width="2"/>
+              <use href="#pose-grandma-cook" x="40" y="18" width="100" height="92"/>
+              <use href="#pose-wave" x="146" y="50" width="42" height="58"/>
+              <rect x="0" y="112" width="200" height="18" fill="#F5E2C8"/>
+            </svg>
+            <div class="scene-label">Picture C</div>
+          </div>
+          <div class="scene-frame match-item" data-group="g2">
+            <svg viewBox="0 0 200 130">
+              <rect width="200" height="130" rx="10" fill="#F3EEFB"/>
+              <rect x="100" y="0" width="100" height="130" fill="#EAF6FF"/>
+              <line x1="100" y1="6" x2="100" y2="124" stroke="var(--purple-soft)" stroke-width="2" stroke-dasharray="4 4"/>
+              <use href="#ic-board" x="8" y="8" width="78" height="44"/>
+              <use href="#pose-read" x="18" y="52" width="46" height="60"/>
+              <use href="#ic-desk" x="10" y="86" width="60" height="26"/>
+              <use href="#ic-sun" x="150" y="6" width="34" height="34"/>
+              <use href="#ic-cloud" x="104" y="14" width="46" height="28"/>
+              <use href="#pose-kite" x="130" y="46" width="50" height="66"/>
+              <use href="#ic-grass" x="100" y="112" width="100" height="18"/>
+            </svg>
+            <div class="scene-label">Picture B</div>
+          </div>
+        </div>
+      </div>
+      <div class="complete-banner" id="act2Banner"><svg viewBox="0 0 100 100" style="width:20px;height:20px;vertical-align:-4px;margin-right:4px;"><use href="#ic-check"/></svg>Wonderful matching! You found every picture.</div>
+      <div class="btn-row"><button class="btn teal" onclick="goTo(6)">Next →</button></div>
+    </div>
+  </div>
+</section>
+<section class="slide" id="slide-6">
+  <div class="page-card">
+    <div class="spiral-strip"></div>
+    <div class="page-card-inner" style="align-items:center;display:flex;flex-direction:column;">
+      <p class="eyebrow">Activity 3</p>
+      <h2 class="slide-title">Rhyme Time!</h2>
+      <p class="slide-sub">Tap two words that rhyme. Rhyming words sound the same at the end.</p>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:520px;" id="act3grid">
+        <div class="tap-card match-item" data-group="r4">book</div>
+        <div class="tap-card match-item" data-group="r2">write</div>
+        <div class="tap-card match-item" data-group="r3">fun</div>
+        <div class="tap-card match-item" data-group="r1">learn</div>
+        <div class="tap-card match-item" data-group="r4">cook</div>
+        <div class="tap-card match-item" data-group="r3">run</div>
+        <div class="tap-card match-item" data-group="r2">kite</div>
+        <div class="tap-card match-item" data-group="r1">turn</div>
+      </div>
+      <div class="complete-banner" id="act3Banner"><svg viewBox="0 0 100 100" style="width:20px;height:20px;vertical-align:-4px;margin-right:4px;"><use href="#ic-check"/></svg>Super rhyming! learn/turn &middot; write/kite &middot; run/fun &middot; book/cook</div>
+      <div class="btn-row"><button class="btn teal" onclick="goTo(7)">Next →</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="slide-7">
+  <div class="page-card">
+    <div class="spiral-strip"></div>
+    <div class="page-card-inner" style="align-items:center;display:flex;flex-direction:column;">
+      <p class="eyebrow">Activity 4</p>
+      <h2 class="slide-title">Which Day?</h2>
+      <p class="slide-sub">Tap the box that matches. One activity fits two days &mdash; look carefully!</p>
+      <div class="day-grid" id="act4grid">
+        <div class="head-cell"></div>
+        <div class="head-cell">School&nbsp;Days</div>
+        <div class="head-cell">Saturday</div>
+        <div class="head-cell">Sunday</div>
+
+        <div class="row-label"><svg viewBox="0 0 100 120"><use href="#pose-jump"/></svg> do gymnastics</div>
+        <div class="day-cell" data-correct="true" data-day="school"></div>
+        <div class="day-cell" data-correct="false" data-day="saturday"></div>
+        <div class="day-cell" data-correct="false" data-day="sunday"></div>
+
+        <div class="row-label"><svg viewBox="0 0 100 120"><use href="#pose-read"/></svg> read</div>
+        <div class="day-cell" data-correct="true" data-day="school"></div>
+        <div class="day-cell" data-correct="false" data-day="saturday"></div>
+        <div class="day-cell" data-correct="true" data-day="sunday"></div>
+
+        <div class="row-label"><svg viewBox="0 0 100 120"><use href="#pose-wave"/></svg> visit grandma</div>
+        <div class="day-cell" data-correct="false" data-day="school"></div>
+        <div class="day-cell" data-correct="false" data-day="saturday"></div>
+        <div class="day-cell" data-correct="true" data-day="sunday"></div>
+
+        <div class="row-label"><svg viewBox="0 0 100 100"><use href="#ic-book"/></svg> learn</div>
+        <div class="day-cell" data-correct="true" data-day="school"></div>
+        <div class="day-cell" data-correct="false" data-day="saturday"></div>
+        <div class="day-cell" data-correct="false" data-day="sunday"></div>
+
+        <div class="row-label"><svg viewBox="0 0 100 100"><use href="#ic-ball"/></svg> play</div>
+        <div class="day-cell" data-correct="false" data-day="school"></div>
+        <div class="day-cell" data-correct="true" data-day="saturday"></div>
+        <div class="day-cell" data-correct="false" data-day="sunday"></div>
+      </div>
+      <div class="complete-banner" id="act4Banner"><svg viewBox="0 0 100 100" style="width:20px;height:20px;vertical-align:-4px;margin-right:4px;"><use href="#ic-check"/></svg>Excellent! You sorted every activity correctly.</div>
+      <div class="btn-row"><button class="btn teal" onclick="goTo(8)">Next →</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="slide-8">
+  <div class="page-card">
+    <div class="spiral-strip"></div>
+    <div class="page-card-inner" style="align-items:center;display:flex;flex-direction:column;">
+      <p class="eyebrow">Activity 5</p>
+      <h2 class="slide-title">My Week</h2>
+      <p class="slide-sub">Which things do YOU do in your week? Tap to choose them.</p>
+      <div class="toggle-grid">
+        <div class="toggle-chip"><svg viewBox="0 0 100 100"><use href="#ic-pot"/></svg><div class="word">cook</div></div>
+        <div class="toggle-chip"><svg viewBox="0 0 100 120"><use href="#pose-kite"/></svg><div class="word">fly a kite</div></div>
+        <div class="toggle-chip"><svg viewBox="0 0 100 120"><use href="#pose-wave"/></svg><div class="word">visit family</div></div>
+        <div class="toggle-chip"><svg viewBox="0 0 100 120"><use href="#pose-write"/></svg><div class="word">write</div></div>
+        <div class="toggle-chip"><svg viewBox="0 0 100 120"><use href="#pose-read"/></svg><div class="word">read</div></div>
+        <div class="toggle-chip"><svg viewBox="0 0 100 120"><use href="#pose-climb"/></svg><div class="word">climb</div></div>
+      </div>
+      <div class="hint-bubble shown" style="margin-top:18px;border-color:var(--teal);">Turn and talk: tell your partner what you do in your week! <br>"I ___ on ___."</div>
+      <div class="btn-row"><button class="btn teal" onclick="goTo(9)">Next →</button></div>
+    </div>
+  </div>
+</section>
+<section class="slide" id="slide-9">
+  <div class="page-card">
+    <div class="spiral-strip"></div>
+    <div class="page-card-inner" style="align-items:center;display:flex;flex-direction:column;">
+      <p class="eyebrow">Workbook Practice 1</p>
+      <h2 class="slide-title">Look and Match</h2>
+      <p class="slide-sub">Tap a word, then tap the matching picture.</p>
+      <div class="match-cols">
+        <div class="match-col">
+          <div class="tap-card match-item" data-group="w4">jump</div>
+          <div class="tap-card match-item" data-group="w6">fly a kite</div>
+          <div class="tap-card match-item" data-group="w1">climb</div>
+          <div class="tap-card match-item" data-group="w5">turn</div>
+          <div class="tap-card match-item" data-group="w2">throw</div>
+          <div class="tap-card match-item" data-group="w3">run</div>
+        </div>
+        <div class="match-col">
+          <div class="tap-card match-item" data-group="w3"><svg viewBox="0 0 100 120" style="width:42px;height:50px;"><use href="#pose-run"/></svg></div>
+          <div class="tap-card match-item" data-group="w1"><svg viewBox="0 0 100 120" style="width:42px;height:50px;"><use href="#pose-climb"/></svg></div>
+          <div class="tap-card match-item" data-group="w6"><svg viewBox="0 0 100 120" style="width:42px;height:50px;"><use href="#pose-kite"/></svg></div>
+          <div class="tap-card match-item" data-group="w4"><svg viewBox="0 0 100 120" style="width:42px;height:50px;"><use href="#pose-jump"/></svg></div>
+          <div class="tap-card match-item" data-group="w5"><svg viewBox="0 0 100 120" style="width:42px;height:50px;"><use href="#pose-turn"/></svg></div>
+          <div class="tap-card match-item" data-group="w2"><svg viewBox="0 0 100 120" style="width:42px;height:50px;"><use href="#pose-throw"/></svg></div>
+        </div>
+      </div>
+      <div class="complete-banner" id="wb1Banner"><svg viewBox="0 0 100 100" style="width:20px;height:20px;vertical-align:-4px;margin-right:4px;"><use href="#ic-check"/></svg>Nicely done matching every action word!</div>
+      <div class="btn-row"><button class="btn teal" onclick="goTo(10)">Next →</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="slide-10">
+  <div class="page-card">
+    <div class="spiral-strip"></div>
+    <div class="page-card-inner" style="align-items:center;display:flex;flex-direction:column;">
+      <p class="eyebrow">Workbook Practice 2</p>
+      <h2 class="slide-title">Rhyme Memory Game</h2>
+      <p class="slide-sub">Tap two cards. If the words rhyme, they stay face-up!</p>
+      <div class="mem-grid">
+        <div class="mem-card match-item" data-group="m4"><span class="back"><svg viewBox="0 0 100 100"><use href="#ic-star"/></svg></span><span class="face">learn</span></div>
+        <div class="mem-card match-item" data-group="m3"><span class="back"><svg viewBox="0 0 100 100"><use href="#ic-star"/></svg></span><span class="face">kite</span></div>
+        <div class="mem-card match-item" data-group="m1"><span class="back"><svg viewBox="0 0 100 100"><use href="#ic-star"/></svg></span><span class="face">cook</span></div>
+        <div class="mem-card match-item" data-group="m2"><span class="back"><svg viewBox="0 0 100 100"><use href="#ic-star"/></svg></span><span class="face">run</span></div>
+        <div class="mem-card match-item" data-group="m3"><span class="back"><svg viewBox="0 0 100 100"><use href="#ic-star"/></svg></span><span class="face">write</span></div>
+        <div class="mem-card match-item" data-group="m4"><span class="back"><svg viewBox="0 0 100 100"><use href="#ic-star"/></svg></span><span class="face">turn</span></div>
+        <div class="mem-card match-item" data-group="m1"><span class="back"><svg viewBox="0 0 100 100"><use href="#ic-star"/></svg></span><span class="face">book</span></div>
+        <div class="mem-card match-item" data-group="m2"><span class="back"><svg viewBox="0 0 100 100"><use href="#ic-star"/></svg></span><span class="face">fun</span></div>
+      </div>
+      <div class="complete-banner" id="wb2Banner"><svg viewBox="0 0 100 100" style="width:20px;height:20px;vertical-align:-4px;margin-right:4px;"><use href="#ic-check"/></svg>All four rhyming pairs found!</div>
+      <div class="btn-row"><button class="btn teal" onclick="goTo(11)">Next →</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="slide-11">
+  <div class="page-card">
+    <div class="spiral-strip"></div>
+    <div class="page-card-inner" style="align-items:center;display:flex;flex-direction:column;">
+      <p class="eyebrow">Workbook Practice 3</p>
+      <h2 class="slide-title">Complete the Sentences</h2>
+      <p class="slide-sub">Tap a word from the box, then tap the blank it completes.</p>
+      <div class="bank-row">
+        <div class="bank-chip" data-group="fun">fun</div>
+        <div class="bank-chip" data-group="learn">learn</div>
+        <div class="bank-chip" data-group="cook">cook</div>
+        <div class="bank-chip" data-group="kite">kite</div>
+        <div class="bank-chip" data-group="turn">turn</div>
+        <div class="bank-chip" data-group="book">book</div>
+        <div class="bank-chip" data-group="write">write</div>
+        <div class="bank-chip" data-group="run">run</div>
+      </div>
+      <div class="sentence-block">In the classroom there's lots to <span class="fill-slot" data-group="learn"></span>.<br>In the gym we jump and <span class="fill-slot" data-group="turn"></span>.</div>
+      <div class="sentence-block">In the classroom we read and <span class="fill-slot" data-group="write"></span>.<br>In the playground we fly a <span class="fill-slot" data-group="kite"></span>.</div>
+      <div class="sentence-block">In the park we climb and <span class="fill-slot" data-group="run"></span>.<br>Saturday is always <span class="fill-slot" data-group="fun"></span>!</div>
+      <div class="sentence-block">We stay at home and read a <span class="fill-slot" data-group="book"></span>.<br>We visit grandma and we <span class="fill-slot" data-group="cook"></span>.</div>
+      <div class="complete-banner" id="wb3Banner"><svg viewBox="0 0 100 100" style="width:20px;height:20px;vertical-align:-4px;margin-right:4px;"><use href="#ic-check"/></svg>All the sentences are complete. Wonderful reading!</div>
+      <div class="btn-row"><button class="btn teal" onclick="goTo(12)">Next →</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" id="slide-12">
+  <div class="page-card">
+    <div class="spiral-strip"></div>
+    <div class="page-card-inner" style="align-items:center;display:flex;flex-direction:column;text-align:center;">
+      <p class="eyebrow">Well Done!</p>
+      <h2 class="slide-title">Great Job Today!</h2>
+      <div style="display:flex;justify-content:center;align-items:center;gap:10px;margin:6px 0 16px;">
+        <svg viewBox="0 0 100 100" style="width:34px;height:34px;"><use href="#ic-star"/></svg>
+        <svg viewBox="0 0 100 100" style="width:48px;height:48px;"><use href="#ic-star"/></svg>
+        <svg viewBox="0 0 100 100" style="width:34px;height:34px;"><use href="#ic-star"/></svg>
+      </div>
+      <p class="slide-sub">We read a poem, matched pictures, found rhymes, and talked about our week!</p>
+      <div class="vocab-grid" style="max-width:520px;">
+        <div class="vocab-card"><svg viewBox="0 0 100 100"><use href="#ic-pot"/></svg><div class="word">cook</div></div>
+        <div class="vocab-card"><svg viewBox="0 0 100 120"><use href="#pose-kite"/></svg><div class="word">fly a kite</div></div>
+        <div class="vocab-card"><svg viewBox="0 0 100 120"><use href="#pose-wave"/></svg><div class="word">visit</div></div>
+        <div class="vocab-card"><svg viewBox="0 0 100 120"><use href="#pose-write"/></svg><div class="word">write</div></div>
+      </div>
+      <p style="font-family:var(--font-hand);color:var(--coral);font-size:17px;margin-top:16px;">learn ~ turn &middot; write ~ kite &middot; run ~ fun &middot; book ~ cook</p>
+      <div class="btn-row"><button class="btn" onclick="goTo(0)">↺ Back to Start</button></div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer id="pathnav">
+  <button class="nav-arrow" id="prevBtn" aria-label="Previous">‹</button>
+  <div id="navsteps"></div>
+  <button class="nav-arrow" id="nextBtn" aria-label="Next">›</button>
+</footer>
+
+<script>
+/* ================= CORE NAVIGATION ================= */
+const TOTAL_SLIDES = 13;
+const state = { current:0 };
+
+function goTo(i){
+  i = Math.max(0, Math.min(TOTAL_SLIDES-1, i));
+  document.querySelectorAll('.slide').forEach(s=>s.classList.remove('active'));
+  const target = document.getElementById('slide-'+i);
+  if(target) target.classList.add('active');
+  document.getElementById('main').scrollTop = 0;
+  const prevIdx = state.current;
+  state.current = i;
+  updateNav(prevIdx);
+}
+function updateNav(prevIdx){
+  document.querySelectorAll('.nav-step').forEach(btn=>{
+    const idx = parseInt(btn.dataset.idx,10);
+    btn.classList.toggle('active', idx===state.current);
+    if(idx < state.current) btn.classList.add('done');
+  });
+  document.getElementById('prevBtn').disabled = state.current===0;
+  document.getElementById('nextBtn').disabled = state.current===TOTAL_SLIDES-1;
+}
+function buildNavSteps(){
+  const nav = document.getElementById('navsteps');
+  for(let i=0;i<TOTAL_SLIDES;i++){
+    const b = document.createElement('button');
+    b.className = 'nav-step';
+    b.dataset.idx = i;
+    b.textContent = i+1;
+    b.addEventListener('click', ()=>goTo(i));
+    nav.appendChild(b);
+  }
+}
+document.getElementById('prevBtn').addEventListener('click', ()=>goTo(state.current-1));
+document.getElementById('nextBtn').addEventListener('click', ()=>goTo(state.current+1));
+
+/* ================= HELPERS ================= */
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+/* generic always-visible tap-to-match (pairs share data-group) */
+function setupTapMatch(poolSelector, opts){
+  opts = opts || {};
+  const items = Array.from(document.querySelectorAll(poolSelector));
+  let firstPick = null;
+  let matchedCount = 0;
+  const total = items.length/2;
+  items.forEach(el=>{
+    el.addEventListener('click', ()=>{
+      if(el.classList.contains('correct') || el===firstPick) return;
+      if(!firstPick){
+        firstPick = el;
+        el.classList.add('selected');
+        return;
+      }
+      if(firstPick.dataset.group === el.dataset.group){
+        firstPick.classList.remove('selected');
+        firstPick.classList.add('correct','pop');
+        el.classList.add('correct','pop');
+        firstPick = null;
+        matchedCount++;
+        if(opts.onProgress) opts.onProgress(matchedCount,total);
+        if(matchedCount===total && opts.onComplete) opts.onComplete();
+      } else {
+        const fp = firstPick;
+        el.classList.add('wrong');
+        fp.classList.add('wrong');
+        setTimeout(()=>{
+          fp.classList.remove('selected','wrong');
+          el.classList.remove('wrong');
+        },450);
+        firstPick = null;
+      }
+    });
+  });
+}
+
+/* memory flip-match game (pairs share data-group) */
+function setupMemoryGame(poolSelector, opts){
+  opts = opts || {};
+  const items = Array.from(document.querySelectorAll(poolSelector));
+  let firstPick = null, lock = false, matchedCount = 0;
+  const total = items.length/2;
+  items.forEach(el=>{
+    el.addEventListener('click', ()=>{
+      if(lock || el.classList.contains('matched') || el===firstPick || el.classList.contains('flipped')) return;
+      el.classList.add('flipped');
+      if(!firstPick){ firstPick = el; return; }
+      lock = true;
+      if(firstPick.dataset.group === el.dataset.group){
+        firstPick.classList.add('matched','pop');
+        el.classList.add('matched','pop');
+        firstPick = null; lock = false;
+        matchedCount++;
+        if(opts.onProgress) opts.onProgress(matchedCount,total);
+        if(matchedCount===total && opts.onComplete) opts.onComplete();
+      } else {
+        const fp = firstPick;
+        setTimeout(()=>{
+          fp.classList.remove('flipped');
+          el.classList.remove('flipped');
+          firstPick = null; lock = false;
+        },700);
+      }
+    });
+  });
+}
+
+/* grid categorize (cells marked data-correct="true"/"false") */
+function setupGridCheck(cellSelector, opts){
+  opts = opts || {};
+  const cells = Array.from(document.querySelectorAll(cellSelector));
+  let foundCount = 0;
+  const total = cells.filter(c=>c.dataset.correct==='true').length;
+  cells.forEach(c=>{
+    c.addEventListener('click', ()=>{
+      if(c.classList.contains('correct')) return;
+      if(c.dataset.correct==='true'){
+        c.classList.add('correct','pop');
+        foundCount++;
+        if(opts.onProgress) opts.onProgress(foundCount,total);
+        if(foundCount===total && opts.onComplete) opts.onComplete();
+      } else {
+        c.classList.add('wrong');
+        setTimeout(()=>c.classList.remove('wrong'),400);
+      }
+    });
+  });
+}
+
+/* fill-in-the-blank from a word bank */
+function setupFillBlank(bankSelector, slotSelector, opts){
+  opts = opts || {};
+  const bankItems = Array.from(document.querySelectorAll(bankSelector));
+  const slots = Array.from(document.querySelectorAll(slotSelector));
+  let picked = null, filledCount = 0;
+  const total = slots.length;
+  bankItems.forEach(b=>{
+    b.addEventListener('click', ()=>{
+      if(b.classList.contains('used')) return;
+      bankItems.forEach(x=>x.classList.remove('selected'));
+      picked = b;
+      b.classList.add('selected');
+    });
+  });
+  slots.forEach(s=>{
+    s.addEventListener('click', ()=>{
+      if(!picked || s.classList.contains('filled')) return;
+      if(picked.dataset.group === s.dataset.group){
+        s.textContent = picked.textContent;
+        s.classList.add('filled');
+        picked.classList.add('used');
+        picked.classList.remove('selected');
+        picked = null;
+        filledCount++;
+        if(opts.onProgress) opts.onProgress(filledCount,total);
+        if(filledCount===total && opts.onComplete) opts.onComplete();
+      } else {
+        s.classList.add('wrong');
+        setTimeout(()=>s.classList.remove('wrong'),400);
+      }
+    });
+  });
+}
+
+/* simple non-scored toggle (activity 5) */
+function setupToggle(selector){
+  document.querySelectorAll(selector).forEach(el=>{
+    el.addEventListener('click', ()=>el.classList.toggle('selected'));
+  });
+}
+
+/* reveal/hint toggle */
+function setupReveal(triggerSelector){
+  document.querySelectorAll(triggerSelector).forEach(el=>{
+    el.addEventListener('click', ()=>{
+      el.classList.toggle('shown');
+    });
+  });
+}
+
+function celebrate(bannerId){
+  const el = document.getElementById(bannerId);
+  if(el) el.classList.add('shown');
+}
+
+/* ================= SLIDE-SPECIFIC INIT ================= */
+
+/* ---- Slide 1: Simon Says ---- */
+const simonActions = shuffle([
+  {word:'throw', icon:'pose-throw'},
+  {word:'catch', icon:'pose-stand'},
+  {word:'jump', icon:'pose-jump'},
+  {word:'kick', icon:'pose-stand'},
+  {word:'ride a bike', icon:'pose-stand'},
+  {word:'sing', icon:'pose-stand'},
+  {word:'swim', icon:'pose-stand'},
+  {word:'walk', icon:'pose-stand'},
+  {word:'run', icon:'pose-run'},
+  {word:'clap', icon:'pose-stand'},
+  {word:'stamp', icon:'pose-stand'},
+  {word:'climb', icon:'pose-climb'}
+]);
+let simonIdx = 0;
+function renderSimon(){
+  const a = simonActions[simonIdx];
+  document.getElementById('simonWord').textContent = a.word;
+  document.getElementById('simonIcon').querySelector('use').setAttribute('href', '#'+a.icon);
+  document.getElementById('simonCounter').textContent = 'Action '+(simonIdx+1)+' of '+simonActions.length;
+  document.getElementById('simonNextBtn').textContent = (simonIdx === simonActions.length-1) ? 'Start Again ↺' : 'Next Action →';
+}
+function simonAdvance(){
+  simonIdx++;
+  if(simonIdx >= simonActions.length){
+    simonIdx = 0;
+    celebrate('simonBanner');
+  }
+  renderSimon();
+}
+document.getElementById('simonCard').addEventListener('click', simonAdvance);
+renderSimon();
+
+/* ---- Slide 2: Vocabulary reveal ---- */
+setupReveal('#slide-2 .vocab-card');
+
+/* ---- Slide 3: Activity 1 - text type quiz ---- */
+setupGridCheck('#act1options .tap-card', {
+  onComplete: ()=>celebrate('act1Banner')
+});
+
+/* ---- Slide 5: Activity 2 - match pictures to verses ---- */
+setupTapMatch('#slide-5 .match-item', {
+  onComplete: ()=>celebrate('act2Banner')
+});
+
+/* ---- Slide 6: Activity 3 - rhyme time ---- */
+setupTapMatch('#act3grid .match-item', {
+  onComplete: ()=>celebrate('act3Banner')
+});
+
+/* ---- Slide 7: Activity 4 - which day grid ---- */
+setupGridCheck('#act4grid .day-cell', {
+  onComplete: ()=>celebrate('act4Banner')
+});
+
+/* ---- Slide 8: Activity 5 - my week (expressive, non-scored) ---- */
+setupToggle('#slide-8 .toggle-chip');
+
+/* ---- Slide 9: Workbook 1 - match action words ---- */
+setupTapMatch('#slide-9 .match-item', {
+  onComplete: ()=>celebrate('wb1Banner')
+});
+
+/* ---- Slide 10: Workbook 2 - rhyme memory game ---- */
+setupMemoryGame('#slide-10 .match-item', {
+  onComplete: ()=>celebrate('wb2Banner')
+});
+
+/* ---- Slide 11: Workbook 3 - complete the sentences ---- */
+setupFillBlank('#slide-11 .bank-chip', '#slide-11 .fill-slot', {
+  onComplete: ()=>celebrate('wb3Banner')
+});
+
+/* ---- Boot ---- */
+buildNavSteps();
+goTo(0);
+</script>
+
+</body>
+</html>
